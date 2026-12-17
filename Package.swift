@@ -1,4 +1,4 @@
-// swift-tools-version: 6.4
+// swift-tools-version: 6.2.3
 import PackageDescription
 
 // Build settings of upstream swift-log's manifest, minus `-require-explicit-sendable`: SwiftPM rejects `unsafeFlags` in
