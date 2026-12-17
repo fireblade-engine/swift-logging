@@ -1,0 +1,3 @@
+[submodule "Vendor/swift-log"]
+	path = Vendor/swift-log
+	url = https://github.com/apple/swift-log.git
