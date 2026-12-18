@@ -1,0 +1,40 @@
+name: ci
+on:
+  pull_request: { branches: [main] }
+  push:
+    branches: [main, "renovate/**"]
+    paths-ignore: ["**.md"]
+permissions: { contents: read }
+jobs:
+  test:
+    name: "Build and test · ${{ matrix.label }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: macOS, os: macos-26 }
+          - { label: Linux, os: ubuntu-24.04 }
+          - { label: Windows, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive }
+      - name: Install Swift
+        if: runner.os != 'macOS'
+        uses: compnerd/gha-setup-swift@v0.5.1
+        with:
+          swift-version: swift-6.4.3-release
+          swift-build: 6.4.3-RELEASE
+      - name: Build both products
+        run: |
+          swift build --product Logging
+          swift build --product LoggingDynamic
+      - name: Test
+        run: swift test
+  result:
+    name: All checks passed
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.test.result }}" = success
